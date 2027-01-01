@@ -5,11 +5,11 @@ Extracted from plato-training. All SuperInstance packages depend on these.
 """
 
 from __future__ import annotations
+
 import hashlib
 import time
-from dataclasses import dataclass, field, asdict
+from dataclasses import asdict, dataclass, field
 from enum import Enum
-from typing import Optional, List
 
 
 class TileType(Enum):
@@ -31,7 +31,7 @@ class TileLifecycle(Enum):
 class AdapterConfig:
     rank: int = 8
     alpha: int = 16
-    target_modules: List[str] = field(default_factory=lambda: ["W_query", "W_value"])
+    target_modules: list[str] = field(default_factory=lambda: ["W_query", "W_value"])
     dropout: float = 0.0
 
 
@@ -58,7 +58,7 @@ class TrainingMetrics:
     training_time_seconds: float = 0.0
     peak_memory_mb: float = 0.0
     final_loss: float = 0.0
-    loss_curve: List[float] = field(default_factory=list)
+    loss_curve: list[float] = field(default_factory=list)
 
 
 @dataclass
@@ -81,13 +81,13 @@ class TrainingTile:
     description: str = ""
     content_hash: str = ""
     base_model: str = ""
-    adapter_config: Optional[AdapterConfig] = None
-    training_config: Optional[TrainingConfig] = None
-    metrics: Optional[TrainingMetrics] = None
+    adapter_config: AdapterConfig | None = None
+    training_config: TrainingConfig | None = None
+    metrics: TrainingMetrics | None = None
     source_room: str = ""
     parent_tile: str = ""
     timestamp: float = field(default_factory=time.time)
-    lifecycle_events: List[LifecycleEvent] = field(default_factory=list)
+    lifecycle_events: list[LifecycleEvent] = field(default_factory=list)
 
     def transition(self, new_state, reason="", lamport=0):
         self.lifecycle_events.append(LifecycleEvent(self.state, new_state, reason, lamport=lamport))

@@ -1,7 +1,6 @@
 """Tests for plato-core."""
 
 import json
-import time
 
 
 def test_tile_type_values():
@@ -21,7 +20,7 @@ def test_tile_lifecycle_values():
 def test_content_hash():
     from plato_core.types import content_hash
     h = content_hash(b"hello world")
-    assert len(h) == 16
+    assert len(h) == 64  # full sha256 hex, matches npm/src/index.ts (commit 0835212)
     assert h == content_hash(b"hello world")
     assert h != content_hash(b"hello earth")
 
@@ -37,7 +36,7 @@ def test_lamport_clock():
 
 
 def test_training_tile_creation():
-    from plato_core.types import TrainingTile, TileType, TileLifecycle
+    from plato_core.types import TileLifecycle, TileType, TrainingTile
     tile = TrainingTile(
         tile_id="test-001",
         room="pytorch",
@@ -51,7 +50,7 @@ def test_training_tile_creation():
 
 
 def test_tile_lifecycle_transitions():
-    from plato_core.types import TrainingTile, TileLifecycle
+    from plato_core.types import TileLifecycle, TrainingTile
     tile = TrainingTile(tile_id="t1", name="first")
     tile.transition(TileLifecycle.SUPERSEDED, reason="replaced")
     assert tile.state == TileLifecycle.SUPERSEDED
@@ -61,7 +60,7 @@ def test_tile_lifecycle_transitions():
 
 
 def test_tile_supersede():
-    from plato_core.types import TrainingTile, TileLifecycle
+    from plato_core.types import TileLifecycle, TrainingTile
     parent = TrainingTile(tile_id="t1", name="first")
     child = TrainingTile(tile_id="t2", name="second")
     parent.supersede(child, reason="better accuracy")
@@ -70,14 +69,14 @@ def test_tile_supersede():
 
 
 def test_tile_retract():
-    from plato_core.types import TrainingTile, TileLifecycle
+    from plato_core.types import TileLifecycle, TrainingTile
     tile = TrainingTile(tile_id="t1", name="bad")
     tile.retract(reason="corrupted data")
     assert tile.state == TileLifecycle.RETRACTED
 
 
 def test_tile_history():
-    from plato_core.types import TrainingTile, TileLifecycle
+    from plato_core.types import TileLifecycle, TrainingTile
     tile = TrainingTile(tile_id="t1")
     tile.transition(TileLifecycle.SUPERSEDED, "v1", lamport=1)
     tile.transition(TileLifecycle.RETRACTED, "v2", lamport=2)
@@ -89,7 +88,7 @@ def test_tile_history():
 
 
 def test_tile_summary():
-    from plato_core.types import TrainingTile, TileType
+    from plato_core.types import TileType, TrainingTile
     tile = TrainingTile(tile_type=TileType.CHECKPOINT, name="best-model", lamport=5)
     s = tile.summary()
     assert "[CHECKPOINT]" in s
@@ -98,7 +97,12 @@ def test_tile_summary():
 
 
 def test_tile_serialization_roundtrip():
-    from plato_core.types import TrainingTile, TileType, TileLifecycle, TrainingConfig, TrainingMetrics
+    from plato_core.types import (
+        TileType,
+        TrainingConfig,
+        TrainingMetrics,
+        TrainingTile,
+    )
     original = TrainingTile(
         tile_id="rt-001",
         room="pytorch",

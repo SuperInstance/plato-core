@@ -302,7 +302,7 @@ except Exception:
 - `AdapterConfig`, `TrainingConfig`, `TrainingMetrics`
 - `TileStore` (ABC), `LocalTileStore` (JSON impl)
 - `MeshRegistry`, `Capability`, `MeshCapabilityMissing`
-- `content_hash()` — SHA-256 truncated to 16 chars
+- `content_hash()` — SHA-256, full 64-char hex (TypeScript parity)
 
 **Promises:**
 - Zero ML framework dependencies (stdlib + `dataclasses` only)

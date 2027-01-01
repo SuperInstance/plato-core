@@ -19,9 +19,8 @@ Protocol spec: https://github.com/SuperInstance/AI-Writings/blob/main/PLATO_WIRE
 from __future__ import annotations
 
 import json
-import time
 from dataclasses import dataclass, field
-from typing import Any, Optional, Union
+from typing import Union
 
 # Default port for TCP connections
 DEFAULT_PORT = 1234
@@ -38,7 +37,7 @@ class TickResponse:
     data: dict[str, float]  # Sensor name → value
 
     @classmethod
-    def from_json(cls, obj: dict) -> "TickResponse":
+    def from_json(cls, obj: dict) -> TickResponse:
         return cls(t=obj["t"], seq=obj["seq"], data=obj.get("data", {}))
 
 
@@ -49,7 +48,7 @@ class HistoryResponse:
     ticks: list[TickResponse] = field(default_factory=list)
 
     @classmethod
-    def from_json(cls, obj: dict) -> "HistoryResponse":
+    def from_json(cls, obj: dict) -> HistoryResponse:
         ticks = [TickResponse(t=t["t"], seq=t["seq"], data=t.get("data", {}))
                  for t in obj.get("ticks", [])]
         return cls(count=obj.get("count", len(ticks)), ticks=ticks)
@@ -59,12 +58,12 @@ class HistoryResponse:
 class AckResponse:
     """Response to actuator or alarm set commands."""
     command: str
-    name: Optional[str] = None
-    value: Optional[float] = None
-    id: Optional[str] = None
+    name: str | None = None
+    value: float | None = None
+    id: str | None = None
 
     @classmethod
-    def from_json(cls, obj: dict) -> "AckResponse":
+    def from_json(cls, obj: dict) -> AckResponse:
         return cls(
             command=obj.get("command", ""),
             name=obj.get("name"),
@@ -79,7 +78,7 @@ class AlarmEntry:
     id: str
     condition: str
     cooldown_sec: int
-    last_triggered: Optional[float] = None
+    last_triggered: float | None = None
     state: str = "idle"
 
 
@@ -89,7 +88,7 @@ class AlarmListResponse:
     alarms: list[AlarmEntry] = field(default_factory=list)
 
     @classmethod
-    def from_json(cls, obj: dict) -> "AlarmListResponse":
+    def from_json(cls, obj: dict) -> AlarmListResponse:
         alarms = [
             AlarmEntry(
                 id=a.get("id", ""),
@@ -109,7 +108,7 @@ class SubscribedResponse:
     tick_hz: float = 0.2
 
     @classmethod
-    def from_json(cls, obj: dict) -> "SubscribedResponse":
+    def from_json(cls, obj: dict) -> SubscribedResponse:
         return cls(tick_hz=obj.get("tick_hz", 0.2))
 
 
@@ -118,7 +117,7 @@ class UnsubscribedResponse:
     """Response to `unsubscribe` command. No data fields."""
 
     @classmethod
-    def from_json(cls, obj: dict) -> "UnsubscribedResponse":
+    def from_json(cls, obj: dict) -> UnsubscribedResponse:
         return cls()
 
 
@@ -127,7 +126,7 @@ class ByeResponse:
     """Response to `quit` command. Server closes connection after this."""
 
     @classmethod
-    def from_json(cls, obj: dict) -> "ByeResponse":
+    def from_json(cls, obj: dict) -> ByeResponse:
         return cls()
 
 
@@ -144,7 +143,7 @@ class AlarmNotification:
     data: dict[str, float] = field(default_factory=dict)
 
     @classmethod
-    def from_json(cls, obj: dict) -> "AlarmNotification":
+    def from_json(cls, obj: dict) -> AlarmNotification:
         return cls(
             id=obj.get("id", ""),
             triggered_at=obj.get("triggered_at", 0.0),
@@ -161,7 +160,7 @@ class WelcomeResponse:
     fmt: str = "json"
 
     @classmethod
-    def from_json(cls, obj: dict) -> "WelcomeResponse":
+    def from_json(cls, obj: dict) -> WelcomeResponse:
         return cls(
             room_id=obj.get("room_id", ""),
             tick_hz=obj.get("tick_hz", 0.2),
@@ -176,7 +175,7 @@ class HelpResponse:
     commands: list[str] = field(default_factory=list)
 
     @classmethod
-    def from_json(cls, obj: dict) -> "HelpResponse":
+    def from_json(cls, obj: dict) -> HelpResponse:
         return cls(commands=obj.get("commands", []))
 
 
@@ -186,7 +185,7 @@ class ErrorResponse:
     message: str = ""
 
     @classmethod
-    def from_json(cls, obj: dict) -> "ErrorResponse":
+    def from_json(cls, obj: dict) -> ErrorResponse:
         return cls(message=obj.get("message", ""))
 
 
@@ -316,7 +315,7 @@ class PlatoClient:
 
     @classmethod
     def connect(cls, host: str = "localhost", port: int = DEFAULT_PORT,
-                timeout: float = 10.0) -> "PlatoClient":
+                timeout: float = 10.0) -> PlatoClient:
         """Open a TCP connection to an engine block."""
         sock = _socket.create_connection((host, port), timeout=timeout)
         return cls(sock)
@@ -360,7 +359,9 @@ class PlatoClient:
         """Close the connection."""
         self._sock.close()
 
-    def __enter__(self) -> "PlatoClient":
+
+    # targets >=3.9 with zero runtime dependencies.
+    def __enter__(self) -> PlatoClient:  # noqa: PYI034
         return self
 
     def __exit__(self, *exc) -> None:
