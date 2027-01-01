@@ -1,15 +1,17 @@
 """Advanced tests for plato-core — room operations, tile submission, serialization edge cases."""
 
-import pytest
-import json
-import time
-from plato_core.types import (
-    TrainingTile, TileType, TileLifecycle, LamportClock,
-    AdapterConfig, TrainingConfig, TrainingMetrics, TrainingConfig,
-    content_hash, LifecycleEvent,
-)
 from plato_core.registry import MeshRegistry, register_core
-
+from plato_core.types import (
+    AdapterConfig,
+    LamportClock,
+    LifecycleEvent,
+    TileLifecycle,
+    TileType,
+    TrainingConfig,
+    TrainingMetrics,
+    TrainingTile,
+    content_hash,
+)
 
 # ─── Tile Lifecycle Advanced ──────────────────────────────────────────────────
 
@@ -134,10 +136,10 @@ def test_content_hash_deterministic():
 
 
 def test_content_hash_length():
-    """Hash is exactly 16 hex chars."""
+    """Hash is exactly 64 hex chars (full sha256, parity with TypeScript)."""
     for data in [b"", b"x", b"a" * 1000]:
         h = content_hash(data)
-        assert len(h) == 16
+        assert len(h) == 64
         assert all(c in "0123456789abcdef" for c in h)
 
 
