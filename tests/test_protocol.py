@@ -1,32 +1,31 @@
 """Tests for plato_core.protocol — PLATO Wire Protocol v0.1 Python types."""
 
 import json
-import pytest
+
 from plato_core.protocol import (
     DEFAULT_PORT,
     PROTOCOL_VERSION,
-    TickResponse,
-    HistoryResponse,
     AckResponse,
-    AlarmEntry,
     AlarmListResponse,
     AlarmNotification,
-    SubscribedResponse,
-    UnsubscribedResponse,
     ByeResponse,
-    WelcomeResponse,
-    HelpResponse,
     ErrorResponse,
-    parse_response,
-    cmd_tick,
-    cmd_history,
+    HelpResponse,
+    HistoryResponse,
+    SubscribedResponse,
+    TickResponse,
+    UnsubscribedResponse,
+    WelcomeResponse,
     cmd_actuator,
     cmd_alarm_list,
     cmd_alarm_set,
-    cmd_subscribe,
-    cmd_unsubscribe,
     cmd_help,
+    cmd_history,
     cmd_quit,
+    cmd_subscribe,
+    cmd_tick,
+    cmd_unsubscribe,
+    parse_response,
 )
 
 

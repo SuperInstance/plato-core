@@ -8,9 +8,11 @@ The registry auto-discovers them on first access, so packages only need to:
   3. Implement a register(registry) function
 """
 
+from __future__ import annotations
+
 import importlib.metadata
 import logging
-from typing import Any, Callable, Dict, List, Optional
+from typing import Any, Callable
 
 logger = logging.getLogger("plato_core.mesh")
 
@@ -54,7 +56,7 @@ class MeshRegistry:
                 register_fn = ep.load()
                 register_fn(self)
                 logger.info(f"Discovered SuperInstance plugin: {ep.name}")
-            except Exception as e:
+            except Exception as e:  # noqa: BLE001 -- discovery must survive any broken plugin
                 logger.warning(f"Failed to load plugin {ep.name}: {e}")
 
         self._discovered = True
@@ -63,7 +65,7 @@ class MeshRegistry:
         """Register a capability factory under a category."""
         self._capabilities.setdefault(category, {})[name] = factory
 
-    def get(self, category: str, name: Optional[str] = None) -> Any:
+    def get(self, category: str, name: str | None = None) -> Any:
         """Get a capability by category and optional name."""
         self.discover()
         caps = self._capabilities.get(category, {})
@@ -72,25 +74,25 @@ class MeshRegistry:
             return factory() if factory else None
         return {n: f() for n, f in caps.items()}
 
-    def get_matchers(self) -> Dict[str, Any]:
+    def get_matchers(self) -> dict[str, Any]:
         return self.get("matchers")
 
-    def get_compressors(self) -> Dict[str, Any]:
+    def get_compressors(self) -> dict[str, Any]:
         return self.get("compressors")
 
-    def get_trainers(self) -> Dict[str, Any]:
+    def get_trainers(self) -> dict[str, Any]:
         return self.get("trainers")
 
-    def get_encoders(self) -> Dict[str, Any]:
+    def get_encoders(self) -> dict[str, Any]:
         return self.get("encoders")
 
-    def get_devices(self) -> Dict[str, Any]:
+    def get_devices(self) -> dict[str, Any]:
         return self.get("devices")
 
-    def get_types(self) -> Dict[str, Any]:
+    def get_types(self) -> dict[str, Any]:
         return self.get("types")
 
-    def available_packages(self) -> List[str]:
+    def available_packages(self) -> list[str]:
         """List all discovered SuperInstance packages."""
         self.discover()
         packages = set()
@@ -98,7 +100,7 @@ class MeshRegistry:
             packages.update(caps.keys())
         return sorted(packages)
 
-    def categories(self) -> List[str]:
+    def categories(self) -> list[str]:
         """List all registered categories."""
         self.discover()
         return sorted(self._capabilities.keys())
@@ -116,8 +118,14 @@ registry = MeshRegistry()
 def register_core(registry: MeshRegistry):
     """Register plato-core's base capabilities."""
     from plato_core.types import (
-        TrainingTile, TileType, TileLifecycle, LamportClock,
-        AdapterConfig, TrainingConfig, TrainingMetrics, content_hash,
+        AdapterConfig,
+        LamportClock,
+        TileLifecycle,
+        TileType,
+        TrainingConfig,
+        TrainingMetrics,
+        TrainingTile,
+        content_hash,
     )
 
     registry.register("types", "TrainingTile", lambda: TrainingTile)
@@ -131,12 +139,27 @@ def register_core(registry: MeshRegistry):
 
     # Wire protocol types
     from plato_core.protocol import (
-        TickResponse, HistoryResponse, AckResponse, AlarmListResponse,
-        AlarmNotification, SubscribedResponse, UnsubscribedResponse,
-        ByeResponse, WelcomeResponse, ErrorResponse, parse_response,
+        AckResponse,
+        AlarmListResponse,
+        AlarmNotification,
+        ByeResponse,
+        ErrorResponse,
+        HistoryResponse,
         PlatoClient,
-        cmd_tick, cmd_history, cmd_actuator, cmd_alarm_list, cmd_alarm_set,
-        cmd_subscribe, cmd_unsubscribe, cmd_help, cmd_quit,
+        SubscribedResponse,
+        TickResponse,
+        UnsubscribedResponse,
+        WelcomeResponse,
+        cmd_actuator,
+        cmd_alarm_list,
+        cmd_alarm_set,
+        cmd_help,
+        cmd_history,
+        cmd_quit,
+        cmd_subscribe,
+        cmd_tick,
+        cmd_unsubscribe,
+        parse_response,
     )
     registry.register("protocol", "TickResponse", lambda: TickResponse)
     registry.register("protocol", "HistoryResponse", lambda: HistoryResponse)

@@ -40,3 +40,8 @@ pythonpath = ["."]
 
 [tool.setuptools.packages.find]
 include = ["plato_core*"]
+
+[tool.ruff]
+# The project floor is requires-python >=3.9; keep ruff from
+# suggesting 3.10+-only syntax (e.g. Optional -> `X | None`).
+target-version = "py39"

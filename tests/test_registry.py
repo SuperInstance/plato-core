@@ -1,6 +1,5 @@
 """Tests for plato_core.registry — MeshRegistry."""
 
-import pytest
 from plato_core.registry import MeshRegistry
 
 
